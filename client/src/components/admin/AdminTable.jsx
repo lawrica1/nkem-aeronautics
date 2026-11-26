@@ -7,12 +7,12 @@ import { MoreVertical, Plus } from "lucide-react";
 const controlClass =
   "rounded-lg border border-border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/30";
 
-// Filters rows by active status and a case-insensitive search over the given fields.
+// Filters rows by status (a row's `status`, else its `active` flag) and a case-insensitive search over the given fields.
 export function filterRows(rows, { status, search }, fields) {
   const q = search.trim().toLowerCase();
   return (rows ?? []).filter(
     (row) =>
-      (status === "all" || row.active === (status === "active")) &&
+      (status === "all" || (row.status ?? (row.active ? "active" : "inactive")) === status) &&
       (!q || fields.some((f) => String(row[f] ?? "").toLowerCase().includes(q)))
   );
 }
@@ -36,11 +36,16 @@ export function pageList(current, total) {
   return [1, "…", current - 1, current, current + 1, "…", total];
 }
 
+const ACTIVE_OPTIONS = [
+  ["active", "Active"],
+  ["inactive", "Inactive"],
+];
+
 const pageBtn =
   "min-w-9 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-brand-navy-dark hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent";
 
 // Card with title, status filter, search and Add button on top, and a results count with paging below.
-export function TableCard({ title, filters, onFiltersChange, addHref, addLabel, count, children }) {
+export function TableCard({ title, filters, onFiltersChange, addHref, addLabel, count, statusOptions = ACTIVE_OPTIONS, children }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
@@ -53,8 +58,11 @@ export function TableCard({ title, filters, onFiltersChange, addHref, addLabel, 
             onChange={(e) => onFiltersChange({ ...filters, status: e.target.value, page: 1 })}
           >
             <option value="all">All status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            {statusOptions.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
           <input
             type="search"
@@ -159,5 +167,68 @@ export function RowMenu({ items }) {
   );
 }
 
-export const thClass = "px-6 py-3 text-xs font-semibold text-brand-navy-dark";
+// Card-list pages: tabs are [{ label, statuses }], omitted statuses = everything.
+const inTab = (row, tab) => !tab?.statuses || tab.statuses.includes(row.status);
+
+export function matchRows(rows, tab, search, textOf) {
+  const q = search.trim().toLowerCase();
+  return (rows ?? []).filter(
+    (row) => inTab(row, tab) && (!q || textOf(row).filter(Boolean).join(" ").toLowerCase().includes(q))
+  );
+}
+
+// Segmented status tabs with live counts, plus a search box. Extra filters go in children.
+export function ListToolbar({ tabs, tab, onTab, rows, search, onSearch, placeholder = "Search…", children }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap rounded-lg bg-brand-gray-light p-1">
+        {tabs.map((t) => {
+          const count = (rows ?? []).filter((row) => inTab(row, t)).length;
+          const active = t.label === tab.label;
+          return (
+            <button
+              key={t.label}
+              type="button"
+              onClick={() => onTab(t)}
+              aria-pressed={active}
+              className={`flex items-center gap-1.5 rounded-md px-4 py-1.5 text-sm font-medium ${
+                active ? "bg-white text-brand-navy-dark shadow-sm" : "text-muted-foreground hover:text-brand-navy-dark"
+              }`}
+            >
+              {t.label}
+              <span className="rounded-full bg-slate-200/70 px-1.5 text-xs tabular-nums">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+      <input
+        type="search"
+        aria-label="Search"
+        className={`${controlClass} min-w-[220px] flex-1`}
+        placeholder={placeholder}
+        value={search}
+        onChange={(e) => onSearch(e.target.value)}
+      />
+      {children}
+    </div>
+  );
+}
+
+// Inline feedback for a react-query mutation, so every save visibly lands (or explains why not).
+export function SaveStatus({ mutation }) {
+  if (mutation.isPending) return <span className="text-sm text-muted-foreground">Saving…</span>;
+  if (mutation.isError) return <span className="text-sm text-destructive">{mutation.error.message}</span>;
+  if (mutation.isSuccess) return <span className="text-sm font-medium text-green-700">✓ Saved</span>;
+  return null;
+}
+
+export function EmptyList({ children }) {
+  return (
+    <p className="rounded-2xl border border-dashed border-border bg-white px-4 py-12 text-center text-sm text-muted-foreground">
+      {children}
+    </p>
+  );
+}
+
+export const thClass ="px-6 py-3 text-xs font-semibold text-brand-navy-dark";
 export const tdClass = "px-6 py-3.5";

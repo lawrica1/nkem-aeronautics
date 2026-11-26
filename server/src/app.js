@@ -4,11 +4,13 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { env } from "./config/env.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { affiliateRouter } from "./modules/affiliates/affiliate.routes.js";
 import { assistantRouter } from "./modules/assistant/assistant.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { catalogRouter } from "./modules/catalog/catalog.routes.js";
 import { droneRouter } from "./modules/drones/drone.routes.js";
 import { farmerRouter } from "./modules/farmers/farmer.routes.js";
+import { idCardRouter } from "./modules/idCards/idCard.routes.js";
 import { newsRouter } from "./modules/news/news.routes.js";
 import { notificationRouter } from "./modules/notifications/notification.routes.js";
 import { operationRouter } from "./modules/operations/operation.routes.js";
@@ -46,7 +48,7 @@ export function createApp() {
     env.nodeEnv === "production"
       ? [env.clientOrigin, ...env.corsOrigins.map(originPattern)]
       : (origin, callback) => {
-          if (!origin || /^http:\/\/localhost:\d+$/.test(origin)) return callback(null, true);
+          if (!origin || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return callback(null, true);
           callback(new Error("Not allowed by CORS"));
         };
   app.use(cors({ origin: corsOrigin, credentials: true }));
@@ -54,6 +56,9 @@ export function createApp() {
   app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
 
   app.get("/health", (_req, res) => {
+    // The site pings this cross-origin to wake the API; helmet's same-origin default makes the
+    // browser log the response as blocked. Nothing sensitive here, so allow it.
+    res.set("Cross-Origin-Resource-Policy", "cross-origin");
     res.json({ status: "ok", service: "nkem-aeronautics-server" });
   });
 
@@ -65,6 +70,8 @@ export function createApp() {
   app.use("/api/admin", adminRouter);
   app.use("/api/pilots", pilotRouter);
   app.use("/api/drones", droneRouter);
+  app.use("/api/id-cards", idCardRouter);
+  app.use("/api/affiliates", affiliateRouter);
   app.use("/api/operations", operationRouter);
   app.use("/api/products", productRouter);
   app.use("/api/orders", orderRouter);
