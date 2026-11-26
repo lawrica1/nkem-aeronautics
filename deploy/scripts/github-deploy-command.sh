@@ -10,4 +10,12 @@ fi
 
 cd /var/www/nkem-aeronautics
 git fetch origin main
-exec ./deploy/scripts/deploy-production.sh "$commit"
+
+# The repository checkout intentionally stays on the previously deployed commit.
+# Run the deployment logic from the exact commit requested by GitHub Actions so
+# changes to the deployment script can bootstrap themselves safely.
+deploy_script="$(mktemp /tmp/nkem-deploy.XXXXXX)"
+trap 'rm -f -- "$deploy_script"' EXIT
+git show "${commit}:deploy/scripts/deploy-production.sh" >"$deploy_script"
+chmod 700 "$deploy_script"
+bash "$deploy_script" "$commit"

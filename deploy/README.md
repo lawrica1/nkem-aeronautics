@@ -82,10 +82,9 @@ then fetches and deploys the exact tested commit. The VPS serializes releases
 with `flock`, checks local and public health endpoints, and rolls back the
 `current` symlink if validation fails.
 
-Prisma schema changes are intentionally rejected by unattended deployment. The
-repository does not yet contain reviewed Prisma migrations, so a schema change
-must first be converted to a migration and deployed through a separately
-reviewed database procedure.
+Prisma schema changes are accepted only when the same commit includes a reviewed
+migration under `server/prisma/migrations`. Production deployment applies pending
+migrations with `prisma migrate deploy` before activating the new release.
 
 ## Manual Deployment
 
