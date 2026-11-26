@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { env } from "../src/config/env.js";
 import { validateMessages, streamAnswer } from "../src/modules/assistant/assistant.service.js";
 import { SYSTEM_PROMPT } from "../src/modules/assistant/assistant.prompt.js";
 
@@ -42,7 +43,17 @@ test("only the most recent turns are kept", () => {
 });
 
 test("without an API key the assistant reports itself unavailable instead of crashing", () => {
-  assert.throws(() => streamAnswer([{ role: "user", content: "hi" }]), (e) => e.status === 503);
+  const previousAnthropicKey = env.anthropicApiKey;
+  const previousGeminiKey = env.geminiApiKey;
+  env.anthropicApiKey = undefined;
+  env.geminiApiKey = undefined;
+
+  try {
+    assert.throws(() => streamAnswer([{ role: "user", content: "hi" }]), (e) => e.status === 503);
+  } finally {
+    env.anthropicApiKey = previousAnthropicKey;
+    env.geminiApiKey = previousGeminiKey;
+  }
 });
 
 test("the system prompt carries the catalog and contact details", () => {
