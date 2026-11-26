@@ -21,6 +21,10 @@ expect_status() {
 expect_status 200 "$frontend_url/"
 expect_status 301 "$www_url/"
 expect_status 200 "$api_url/health"
+# Public reads that touch the database: a schema the database doesn't have yet fails here
+# (e.g. new Product columns never applied) instead of only surfacing when an admin saves.
+expect_status 200 "$api_url/api/products"
+expect_status 200 "$api_url/api/news"
 expect_status 404 "$api_url/api/admin/signup" --request POST --header "Content-Type: application/json" --data '{}'
 expect_status 401 "$api_url/api/admin/stats"
 
