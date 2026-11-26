@@ -9,6 +9,7 @@
     "lint": "node --check src/server.js",
     "test": "node --test \"test/**/*.test.js\"",
     "prisma:generate": "prisma generate",
+    "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:push": "prisma db push",
     "db:sync": "prisma db push --skip-generate",
     "db:check": "node scripts/check-database.mjs",
