@@ -48,6 +48,23 @@ export async function signedUrlForKey(key) {
   );
 }
 
+export async function getPublicProductImage(assetId) {
+  const asset = await prisma.fileAsset.findFirst({
+    where: { id: assetId, purpose: "product-photos" },
+  });
+
+  if (!asset) throw new HttpError(404, "Product image not found.");
+
+  const object = await getStorageClient().send(
+    new GetObjectCommand({
+      Bucket: requireEnv("STORAGE_BUCKET", env.storageBucket),
+      Key: asset.key,
+    }),
+  );
+
+  return { asset, object };
+}
+
 export async function serializeFileAsset(asset) {
   return {
     id: asset.id,
