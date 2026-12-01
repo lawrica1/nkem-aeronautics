@@ -109,6 +109,8 @@ function Brand({ onClose }) {
 function NavList({ pathname }) {
   // Accordion: only one group open at a time.
   const [open, setOpen] = useState(() => groupOf(pathname));
+  const attention = useAdminDashboard().data?.attention ?? {};
+  const countOf = (links) => links.reduce((sum, l) => sum + (attention[l.badge] ?? 0), 0);
 
   // Navigating into a collapsed group opens it, so the active page is always visible.
   useEffect(() => {
