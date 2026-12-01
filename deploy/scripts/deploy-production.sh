@@ -39,8 +39,10 @@ fi
 
 if [[ -n "$previous_release" && -f "$previous_release/server/prisma/schema.prisma" ]]; then
   if ! git diff --quiet "$(basename "$previous_release")" "$commit" -- server/prisma/schema.prisma; then
-    echo "Prisma schema changed. Create and review a migration before deploying." >&2
-    exit 1
+    if git diff --quiet "$(basename "$previous_release")" "$commit" -- server/prisma/migrations; then
+      echo "Prisma schema changed without a migration. Create and review one before deploying." >&2
+      exit 1
+    fi
   fi
 fi
 
@@ -56,6 +58,7 @@ if [[ ! -d "$release_dir" ]]; then
   (
     cd "$staging_dir/server"
     npm ci
+    npm run prisma:migrate:deploy
     npm run prisma:generate
     npm run lint
     npm test

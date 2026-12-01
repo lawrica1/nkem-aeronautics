@@ -21,7 +21,11 @@ const nextConfig = {
   images: {
     // Admin-uploaded website photos: a permanent API address that redirects to a fresh signed
     // storage link (server/src/modules/storage). No query strings, nothing else on the API host.
-    remotePatterns: [new URL(`${getApiBaseUrl()}/storage/public/**`)],
+    remotePatterns: [
+      new URL(`${getApiBaseUrl()}/storage/public/**`),
+      // Older product-photo links (/storage/product-images/<assetId>) saved before the public path.
+      new URL(`${getApiBaseUrl()}/storage/product-images/**`),
+    ],
     // The dev API runs on 127.0.0.1, which Next 16 refuses to optimise from by default.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
   },
