@@ -139,6 +139,7 @@ export function DronesAdminView() {
   return (
     <TableCard
       title="Operational fleet"
+      description="Internal only: the drones pilots fly on service requests. Never shown on the website. To show a drone on the website, add it to the catalogue above."
       filters={filters}
       onFiltersChange={setFilters}
       addHref="/admin/drones/new"

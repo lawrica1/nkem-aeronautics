@@ -297,6 +297,7 @@ export function ProductsAdminView({ title = "Products" }) {
   return (
     <TableCard
       title={title}
+      description="What visitors see on the website. A product's specs, headline figures and pictures appear on its page there; pick a family to list it under Products."
       filters={filters}
       onFiltersChange={setFilters}
       addHref="/admin/products/new"

@@ -45,11 +45,14 @@ const pageBtn =
   "min-w-9 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-brand-navy-dark hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent";
 
 // Card with title, status filter, search and Add button on top, and a results count with paging below.
-export function TableCard({ title, filters, onFiltersChange, addHref, addLabel, count, statusOptions = ACTIVE_OPTIONS, children }) {
+export function TableCard({ title, description, filters, onFiltersChange, addHref, addLabel, count, statusOptions = ACTIVE_OPTIONS, children }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
-        <h2 className="text-lg font-semibold text-brand-navy-dark">{title}</h2>
+        <div className="max-w-xl">
+          <h2 className="text-lg font-semibold text-brand-navy-dark">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <select
             aria-label="Filter by status"
