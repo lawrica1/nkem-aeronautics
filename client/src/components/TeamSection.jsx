@@ -31,9 +31,9 @@ const initials = (name) =>
     .join("")
     .toUpperCase();
 
-function PersonCard({ person, large = false }) {
+function PersonCard({ person, large = false, className = "" }) {
   return (
-    <figure className="group">
+    <figure className={`group ${className}`}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-gray-light">
         {person.photo ? (
           <Image
@@ -72,16 +72,26 @@ export function TeamSection() {
         />
 
         <h3 className="mt-14 text-xs font-semibold tracking-[0.16em] text-neutral-500 uppercase">Leadership</h3>
-        <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-8">
+        {/* Flex-wrap instead of grid so an incomplete last row is centred. Widths = (100% − gaps) / columns. */}
+        <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-10 sm:gap-x-8">
           {LEADERSHIP.map((person) => (
-            <PersonCard key={person.name} person={person} large />
+            <PersonCard
+              key={person.name}
+              person={person}
+              large
+              className="w-[calc((100%-1.25rem)/2)] sm:w-[calc((100%-4rem)/3)]"
+            />
           ))}
         </div>
 
         <h3 className="mt-16 text-xs font-semibold tracking-[0.16em] text-neutral-500 uppercase">Team</h3>
-        <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+        <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-10 lg:gap-x-8">
           {TEAM.map((person) => (
-            <PersonCard key={person.name} person={person} />
+            <PersonCard
+              key={person.name}
+              person={person}
+              className="w-[calc((100%-1.25rem)/2)] sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-6rem)/4)]"
+            />
           ))}
         </div>
       </div>
