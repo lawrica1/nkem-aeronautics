@@ -3,13 +3,15 @@
 import { MapPin, Users, FileText, ShieldCheck, Rocket, BadgeCheck } from "lucide-react";
 import { useNews } from "@/hooks/useNews";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { PageHero } from "@/components/PageHero";
+import { TeamSection } from "@/components/TeamSection";
 
 // Milestone figures reused from the About copy (founding year, patent counts, qualifications) —
 // no separate Milestone copy was supplied by the client; confirm this is the intended presentation.
 const MILESTONES = [
   { icon: Rocket, value: "2022", label: "R&D initiated" },
   { icon: BadgeCheck, value: "2026", label: "Officially registered" },
-  { icon: Users, value: "200+", label: "Employees, 60% researchers & developers" },
+  { icon: Users, value: "15", label: "Employees, 60% researchers & developers" },
   { icon: FileText, value: "700+", label: "Intellectual properties applied for" },
   { icon: ShieldCheck, value: "500+", label: "Patents authorized for drones" },
 ];
@@ -55,7 +57,7 @@ function AboutTab() {
         safety management.
       </p>
       <p className="text-lg leading-relaxed text-brand-navy-dark">
-        Of more than 200 employees in our company, 60% are researchers and developers. The core
+        Of the 15 employees in our company, 60% are researchers and developers. The core
         R&amp;D personnel, having graduated from University of Bamenda, University of Buea, The
         Copperbelt University, Kwame Nkrumah University, Zambia University College of Technology
         (ZUT) and other well-known colleges and universities, possess rich experience and
@@ -151,17 +153,13 @@ function CompanyTab() {
 export function AboutView() {
   return (
     <main className="flex-1">
-      {/* Page hero */}
-      <section className="bg-brand-navy px-6 py-20 text-white">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="mb-4 text-xs font-semibold tracking-widest text-white/60 uppercase">
-            Lusaka, Zambia
-          </p>
-          <h1 className="text-4xl font-bold sm:text-5xl">
-            About <span className="text-white">Nkem Aeronautics</span>
-          </h1>
-        </div>
-      </section>
+      <PageHero
+        image="/images/products/family-fixed-wing.jpg"
+        eyebrow="Lusaka, Zambia"
+        title="About Nkem Aeronautics"
+        intro="Advanced aerial solutions and UAV manufacturing for agriculture, conservation, survey, mining and logistics across Africa."
+        crumbs={[{ label: "Home", href: "/" }, { label: "Company" }]}
+      />
 
       <section className="px-6">
         <Tabs defaultValue="about" className="mx-auto w-full max-w-6xl">
@@ -175,6 +173,8 @@ export function AboutView() {
           <TabsContent value="company"><CompanyTab /></TabsContent>
         </Tabs>
       </section>
+
+      <TeamSection />
     </main>
   );
 }
