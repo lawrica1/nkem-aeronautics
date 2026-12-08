@@ -15,6 +15,8 @@ import { OrdersList } from "@/components/portal/OrdersList";
 import { PartRequestSection } from "@/components/portal/PartRequestSection";
 import { DroneRecommendation } from "@/components/portal/DroneRecommendation";
 import { MediaGallery } from "@/components/portal/MediaGallery";
+import { LiveTracking, LIVE_REFRESH_MS, trackableRequests } from "@/components/portal/LiveTracking";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const MEDIA_SECTORS = ["wildlife"];
 
@@ -85,7 +87,14 @@ export default function LogbookPortalPage() {
   // Without `enabled`, both queries fire before useEffect reads localStorage,
   // cache a 401, and never retry once isLoggedIn becomes true.
   const profile = useFarmerProfile({ enabled: isLoggedIn });
-  const serviceRequests = useFarmerServiceRequests({ enabled: isLoggedIn });
+  const [tab, setTab] = useState("history");
+  // While Live tracking is open, re-fetch every few seconds so new drone positions appear.
+  // ponytail: polling; switch to server push (SSE) once a real-time hardware feed exists.
+  const serviceRequests = useFarmerServiceRequests({
+    enabled: isLoggedIn,
+    refetchInterval: tab === "live" ? LIVE_REFRESH_MS : false,
+  });
+  const flyingCount = trackableRequests(serviceRequests.data).length;
 
   // Gate: redirect to onboarding until profile is complete.
   // Wait for the profile query to settle before redirecting so we don't flash.
@@ -138,13 +147,29 @@ export default function LogbookPortalPage() {
 
           <WelcomeBanner name={profile.data?.name} sector={profile.data?.sector} />
 
-          <ServiceRequestList
-            requests={serviceRequests.data}
-            isLoading={serviceRequests.isLoading}
-            isError={serviceRequests.isError}
-            sector={profile.data?.sector}
-            onRefresh={handleRefreshRequests}
-          />
+          <Tabs value={tab} onValueChange={setTab} className="gap-5">
+            <TabsList className="h-11 w-full gap-1 bg-brand-gray-light p-1 sm:w-fit">
+              <TabsTrigger value="history" className="px-5 text-sm">Flight history</TabsTrigger>
+              <TabsTrigger value="live" className="px-5 text-sm">
+                Live tracking
+                {flyingCount > 0 && (
+                  <span className="ml-1 rounded-full bg-green-600 px-1.5 text-xs font-semibold text-white">{flyingCount}</span>
+                )}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="history">
+              <ServiceRequestList
+                requests={serviceRequests.data}
+                isLoading={serviceRequests.isLoading}
+                isError={serviceRequests.isError}
+                sector={profile.data?.sector}
+                onRefresh={handleRefreshRequests}
+              />
+            </TabsContent>
+            <TabsContent value="live">
+              <LiveTracking requests={serviceRequests.data} isLoading={serviceRequests.isLoading} />
+            </TabsContent>
+          </Tabs>
 
           {MEDIA_SECTORS.includes(profile.data?.sector) && (
             <>
