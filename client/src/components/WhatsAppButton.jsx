@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
 
-const WHATSAPP_NUMBER = "237670439117";
+const WHATSAPP_NUMBER = "79163573362";
 
 export function WhatsAppButton() {
   return (
