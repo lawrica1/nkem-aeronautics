@@ -8,7 +8,7 @@ export const metadata = {
 
 const QUICK_CONTACTS = [
   { icon: Mail, label: "Email", value: "nkem@nkemaeronautics.com", href: "mailto:nkem@nkemaeronautics.com" },
-  { icon: Phone, label: "Telephone", value: "+237 670 439 117", href: "tel:+237670439117" },
+  { icon: Phone, label: "Telephone", value: "+7 916 357-33-62", href: "tel:+79163573362" },
 ];
 
 export default function CustomerServicePage() {

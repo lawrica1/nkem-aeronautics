@@ -15,7 +15,7 @@ export const metadata = {
   description: "Get in touch with Nkem Aeronautics. Find our address, WhatsApp, and email details.",
 };
 
-const WHATSAPP_NUMBER = "237670439117";
+const WHATSAPP_NUMBER = "79163573362";
 
 const CONTACT_DETAILS = [
   {

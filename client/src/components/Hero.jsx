@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { hasAccount } from "@/lib/api";
 
-const WHATSAPP_NUMBER = "237670439117";
+const WHATSAPP_NUMBER = "79163573362";
 
 export function Hero() {
   // Starts false to match the server render, then syncs after mount —
