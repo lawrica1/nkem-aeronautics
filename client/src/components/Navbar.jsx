@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, Home, Wrench, BookOpen, Mail, Building2 } from "lucide-react";
+import { Menu, X, ChevronDown, Home, Wrench, BookOpen, Mail, Building2, ShoppingBag } from "lucide-react";
 import { getToken } from "@/lib/api";
 import { NotificationBell } from "@/components/NotificationBell";
 import { SERVICES } from "@/lib/services";
@@ -85,6 +85,9 @@ export function Navbar() {
                 </li>
               ))}
             </ul>
+          </li>
+          <li>
+            <Link href="/fpv">FPV Store</Link>
           </li>
           <li>
             <Link href="/logbook">Logbook Portal</Link>
@@ -169,6 +172,12 @@ export function Navbar() {
                       ))}
                     </ul>
                   )}
+                </li>
+                <li>
+                  <Link href="/fpv" className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-brand-gray-light">
+                    <ShoppingBag className="size-4.5 text-brand-blue" />
+                    FPV Store
+                  </Link>
                 </li>
                 <li>
                   <Link href="/logbook" className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-brand-gray-light">

@@ -20,6 +20,6 @@ export const SECTOR_OPTIONS = [
 
 // Product.sector is a free string (not the Sector enum) so the sellable catalogue can
 // also carry categories like "evtol" that aren't a registration sector.
-export const PRODUCT_SECTOR_OPTIONS = [...SECTOR_OPTIONS, { value: "evtol", label: "eVTOL" }];
+export const PRODUCT_SECTOR_OPTIONS = [...SECTOR_OPTIONS, { value: "evtol", label: "eVTOL" }, { value: "fpv", label: "FPV store" }];
 
 export const COUNTRY_OPTIONS = COUNTRIES.map(({ code, name }) => ({ value: code, label: name }));
