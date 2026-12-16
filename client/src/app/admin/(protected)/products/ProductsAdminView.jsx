@@ -7,7 +7,7 @@ import { useAdminProducts, useUpdateProduct } from "@/hooks/useProducts";
 import { TableCard, StatusPill, RowMenu, filterRows, pageRows, thClass, tdClass } from "@/components/admin/AdminTable";
 import { PRODUCT_SECTOR_OPTIONS } from "@/lib/adminOptions";
 import { formatXAF } from "@/lib/currency";
-import { specEntries } from "@/lib/catalog";
+import { FPV_CATEGORIES, specEntries } from "@/lib/catalog";
 import { CROP_OPTIONS, SERVICE_OPTIONS } from "@/components/AgriDroneFilter";
 import { FileUpload } from "@/components/portal/FileUpload";
 import { Button } from "@/components/ui/button";
@@ -93,7 +93,16 @@ export function ProductForm({ product, mutation, submitLabel, onDone, onCancel }
       </div>
       <div className="space-y-1.5">
         <Label>Type</Label>
-        <input className={fieldClass} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} />
+        {form.sector === "fpv" ? (
+          <select className={fieldClass} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+            <option value="">— FPV store category —</option>
+            {FPV_CATEGORIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        ) : (
+          <input className={fieldClass} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} />
+        )}
       </div>
       <div className="space-y-1.5">
         <Label>Model</Label>
